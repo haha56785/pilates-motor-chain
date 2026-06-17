@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>皮拉提斯動力鏈學生練習 App</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Pilates Motor Chain</p>
+          <h1>皮拉提斯動力鏈練習紀錄</h1>
+        </div>
+        <div class="top-actions">
+          <button id="exportBtn" class="ghost-btn" type="button" title="匯出 CSV">匯出</button>
+          <button id="resetBtn" class="danger-btn" type="button" title="清空紀錄">清空</button>
+        </div>
+      </header>
+
+      <section class="summary-grid" aria-label="總覽">
+        <article class="metric">
+          <span>總筆數</span>
+          <strong id="totalCount">0</strong>
+        </article>
+        <article class="metric warning">
+          <span>需提醒</span>
+          <strong id="warningCount">0</strong>
+        </article>
+        <article class="metric">
+          <span>平均流向</span>
+          <strong id="avgFlow">0</strong>
+        </article>
+        <article class="metric">
+          <span>呼吸卡住</span>
+          <strong id="breathIssue">0</strong>
+        </article>
+      </section>
+
+      <section class="workbench">
+        <form id="entryForm" class="panel entry-panel">
+          <div class="panel-title">
+            <h2>新增練習</h2>
+            <span id="selectedCategory" class="status-pill">核心</span>
+          </div>
+
+          <div class="field-grid">
+            <label>
+              日期
+              <input id="dateInput" name="date" type="date" required />
+            </label>
+            <label>
+              學生
+              <input id="studentInput" name="student" type="text" placeholder="學生姓名" required />
+            </label>
+            <label class="wide">
+              動作
+              <select id="movementSelect" name="movement"></select>
+            </label>
+            <label>
+              組數/次數
+              <input id="setsInput" name="sets" type="text" placeholder="例如 3 組 x 8 次" />
+            </label>
+            <label>
+              呼吸是否順
+              <select id="breathSelect" name="breath">
+                <option>順</option>
+                <option>有卡住</option>
+                <option>會憋氣</option>
+              </select>
+            </label>
+            <label>
+              觀察到的代償
+              <select id="compSelect" name="compensation"></select>
+            </label>
+            <label>
+              力量流向自評
+              <input id="flowScore" name="flowScore" type="range" min="1" max="5" value="3" />
+              <span class="range-readout" id="flowReadout">3</span>
+            </label>
+            <label>
+              狀態
+              <select id="statusSelect" name="status">
+                <option>練習中</option>
+                <option>需提醒</option>
+                <option>完成</option>
+                <option>未開始</option>
+              </select>
+            </label>
+            <label class="wide">
+              示範 GIF / 影片網址
+              <input id="mediaInput" name="mediaUrl" type="url" placeholder="https://..." />
+            </label>
+          </div>
+
+          <button class="primary-btn" type="submit">加入紀錄</button>
+        </form>
+
+        <aside class="panel cue-panel">
+          <div class="panel-title">
+            <h2>即時提醒</h2>
+            <span id="chainBadge" class="status-pill muted">混合鏈</span>
+          </div>
+
+          <div class="movement-visual">
+            <div class="figure">
+              <span class="head"></span>
+              <span class="torso"></span>
+              <span class="arm left"></span>
+              <span class="arm right"></span>
+              <span class="leg left"></span>
+              <span class="leg right"></span>
+              <span class="core-dot"></span>
+            </div>
+            <div class="flow-path" aria-hidden="true">
+              <span>呼吸</span>
+              <i></i>
+              <span>核心</span>
+              <i></i>
+              <span>四肢</span>
+            </div>
+          </div>
+
+          <dl class="cue-list">
+            <div>
+              <dt>呼吸原則</dt>
+              <dd id="breathingCue"></dd>
+            </div>
+            <div>
+              <dt>力量流向</dt>
+              <dd id="flowCue"></dd>
+            </div>
+            <div class="alert-row">
+              <dt>代償提醒</dt>
+              <dd id="compCue"></dd>
+            </div>
+            <div>
+              <dt>調整方式</dt>
+              <dd id="fixCue"></dd>
+            </div>
+          </dl>
+        </aside>
+      </section>
+
+      <section class="content-grid">
+        <section class="panel table-panel">
+          <div class="panel-title">
+            <h2>學生紀錄</h2>
+            <select id="filterSelect" title="篩選狀態">
+              <option value="全部">全部</option>
+              <option value="需提醒">需提醒</option>
+              <option value="練習中">練習中</option>
+              <option value="完成">完成</option>
+            </select>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>日期</th>
+                  <th>學生</th>
+                  <th>動作</th>
+                  <th>類型</th>
+                  <th>代償</th>
+                  <th>流向</th>
+                  <th>狀態</th>
+                  <th>提醒</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="recordsBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <aside class="panel library-panel">
+          <div class="panel-title">
+            <h2>動作資料庫</h2>
+            <select id="categoryFilter" title="篩選動作類型">
+              <option value="全部">全部</option>
+              <option>推</option>
+              <option>拉</option>
+              <option>腿</option>
+              <option>核心</option>
+              <option>整合</option>
+            </select>
+          </div>
+          <div id="movementCards" class="movement-cards"></div>
+        </aside>
+      </section>
+    </main>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
